@@ -1,0 +1,168 @@
+// Div22ImplementationHighlights.java
+// Demonstrates OOP concepts + Collections + Exception Handling + (optional JDBC)
+// Author: Girini Rakesh
+
+import java.util.*;
+
+// ------------------ 1. CLASS & ENCAPSULATION ------------------
+class Student {
+    private int rollNo;
+    private String name;
+    private double marks;
+
+    // Constructor
+    public Student(int rollNo, String name, double marks) {
+        this.rollNo = rollNo;
+        this.name = name;
+        this.marks = marks;
+    }
+
+    // Getters and Setters (Encapsulation)
+    public int getRollNo() { return rollNo; }
+    public String getName() { return name; }
+    public double getMarks() { return marks; }
+
+    public void setMarks(double marks) { this.marks = marks; }
+
+    // Method Overriding (Polymorphism)
+    @Override
+    public String toString() {
+        return "Roll No: " + rollNo + ", Name: " + name + ", Marks: " + marks;
+    }
+}
+
+// ------------------ 2. INHERITANCE & POLYMORPHISM ------------------
+class GraduateStudent extends Student {
+    private String specialization;
+
+    public GraduateStudent(int rollNo, String name, double marks, String specialization) {
+        super(rollNo, name, marks);
+        this.specialization = specialization;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Specialization: " + specialization;
+    }
+}
+
+// ------------------ 3. ABSTRACT CLASS & IMPLEMENTATION ------------------
+abstract class Staff {
+    protected String staffName;
+
+    public Staff(String staffName) {
+        this.staffName = staffName;
+    }
+
+    // Abstract method
+    abstract void performDuty();
+
+    // Concrete method
+    public void showInfo() {
+        System.out.println("Staff Name: " + staffName);
+    }
+}
+
+class Teacher extends Staff {
+    private String subject;
+
+    public Teacher(String name, String subject) {
+        super(name);
+        this.subject = subject;
+    }
+
+    @Override
+    void performDuty() {
+        System.out.println(staffName + " teaches " + subject);
+    }
+}
+
+// ------------------ 4. FINAL, STATIC & GC() ------------------
+class Utility {
+    static final String UNIVERSITY = "ByteXL University";
+
+    static void welcomeMessage() {
+        System.out.println("Welcome to " + UNIVERSITY + "!");
+    }
+
+    // Demonstrate Garbage Collection trigger
+    @Override
+    protected void finalize() throws Throwable {
+        System.out.println("Garbage Collector called for Utility object");
+    }
+}
+
+// ------------------ 5. COLLECTIONS FRAMEWORK ------------------
+class StudentManager {
+    private List<Student> students = new ArrayList<>();
+
+    public void addStudent(Student s) {
+        students.add(s);
+    }
+
+    public void displayAll() {
+        for (Student s : students)
+            System.out.println(s);
+    }
+
+    public void sortByMarks() {
+        students.sort(Comparator.comparingDouble(Student::getMarks).reversed());
+        System.out.println("Students sorted by marks (Descending):");
+        displayAll();
+    }
+
+    public void findStudentByRoll(int rollNo) {
+        try {
+            Student found = students.stream()
+                    .filter(s -> s.getRollNo() == rollNo)
+                    .findFirst()
+                    .orElseThrow(() -> new NoSuchElementException("Student not found"));
+            System.out.println("Found: " + found);
+        } catch (NoSuchElementException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+// ------------------ 6. MAIN CLASS (DRIVER) ------------------
+public class Div22ImplementationHighlights {
+    public static void main(String[] args) {
+        // Demonstrate static
+        Utility.welcomeMessage();
+
+        // Demonstrate OOP concepts
+        StudentManager manager = new StudentManager();
+
+        Student s1 = new Student(1, "Rakesh", 89.5);
+        GraduateStudent s2 = new GraduateStudent(2, "Divya", 91.2, "AI & ML");
+        Student s3 = new Student(3, "Arjun", 75.8);
+
+        manager.addStudent(s1);
+        manager.addStudent(s2);
+        manager.addStudent(s3);
+
+        System.out.println("\n--- All Students ---");
+        manager.displayAll();
+
+        System.out.println("\n--- Sorted by Marks ---");
+        manager.sortByMarks();
+
+        System.out.println("\n--- Searching for Roll No 2 ---");
+        manager.findStudentByRoll(2);
+
+        System.out.println("\n--- Exception Handling Example ---");
+        manager.findStudentByRoll(10); // triggers exception
+
+        System.out.println("\n--- Abstract Class Example ---");
+        Teacher t1 = new Teacher("Mrs. Meena", "Computer Science");
+        t1.showInfo();
+        t1.performDuty();
+
+        // Demonstrate Garbage Collection
+        Utility util = new Utility();
+        util = null;
+        System.gc();
+
+        System.out.println("\n--- End of DIV-22 Implementation ---");
+    }
+}
